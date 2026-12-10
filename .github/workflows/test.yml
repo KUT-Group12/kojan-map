@@ -66,4 +66,4 @@ jobs:
     
     - name: Run tests
       working-directory: ./frontend
-      run: npm test
+      run: npm run test:run

@@ -3,8 +3,9 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/gin-gonic/gin"
 	"kojan-map/user/services"
+
+	"github.com/gin-gonic/gin"
 )
 
 // テスト用ユーザー登録リクエスト

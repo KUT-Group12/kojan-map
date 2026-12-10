@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
@@ -45,7 +46,7 @@ export function UserReactionViewScreen({
           headers['Authorization'] = `Bearer ${token}`;
         }
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_BASE_URL}/api/reactions/list?googleId=${encodeURIComponent(user.googleId)}`,
           { signal: controller.signal, headers }
         );

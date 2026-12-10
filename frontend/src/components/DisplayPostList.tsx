@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -54,7 +55,7 @@ export function DisplayPostList({
       setIsDetailLoading(true);
       try {
         // バックエンドとの接続
-        const response = await fetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`, {
+        const response = await apiFetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`, {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error('詳細の取得に失敗しました');
@@ -81,7 +82,7 @@ export function DisplayPostList({
     const fetchPostDetail = async () => {
       setIsDetailLoading(true);
       try {
-        const response = await fetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`);
+        const response = await apiFetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`);
         if (!response.ok) throw new Error('詳細の取得に失敗しました');
         const data = await response.json();
         setPostDetail(data.post);
@@ -221,7 +222,9 @@ export function DisplayPostList({
               variant="ghost"
               size="sm"
               className="text-blue-600 hover:text-blue-700 font-bold"
-              onClick={() => onOpenCreateAtLocation?.(place.latitude, place.longitude, place.placeId)}
+              onClick={() =>
+                onOpenCreateAtLocation?.(place.latitude, place.longitude, place.placeId)
+              }
             >
               ここに投稿を追加
             </Button>
@@ -289,10 +292,11 @@ export function DisplayPostList({
                   <button
                     key={p.postId}
                     onClick={() => p.postId !== post.postId && onSelectPin?.(p)}
-                    className={`flex items-center justify-between p-4 rounded-xl border transition-all text-left ${p.postId === post.postId
-                      ? 'border-blue-500 bg-blue-50 shadow-inner'
-                      : 'border-slate-100 hover:border-slate-300 hover:bg-slate-50'
-                      }`}
+                    className={`flex items-center justify-between p-4 rounded-xl border transition-all text-left ${
+                      p.postId === post.postId
+                        ? 'border-blue-500 bg-blue-50 shadow-inner'
+                        : 'border-slate-100 hover:border-slate-300 hover:bg-slate-50'
+                    }`}
                   >
                     <div className="flex items-center gap-3">
                       <div

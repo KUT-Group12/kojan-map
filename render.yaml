@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: kojan-map-api
+    plan: free
+    region: singapore
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile.render
+    branch: main
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: GIN_MODE
+        value: release
+      - key: DB_TLS
+        value: 'true'
+      - key: DB_NAME
+        value: kojanmap
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: API_ORIGIN_KEY
+        sync: false

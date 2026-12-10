@@ -1,6 +1,12 @@
 // Playwright用テストデータ投入スクリプト
 import { APIRequestContext, expect } from '@playwright/test';
 
+let e2eGenreName = 'food';
+
+export function getE2EGenreName() {
+  return e2eGenreName;
+}
+
 const API_BASE_URL = process.env.API_URL || 'http://backend:8080';
 
 /**
@@ -39,10 +45,7 @@ export async function setupTestData(request: APIRequestContext) {
   expect(genres).toBeDefined();
   expect(genres.length).toBeGreaterThan(0);
 
-  const genreName =
+  e2eGenreName =
     genres.find((g: { genreName: string }) => g.genreName === 'food')?.genreName ||
     genres[0].genreName;
-
-  // グローバルに変数を設定して他テストで利用
-  (global as any).E2E_GENRE_NAME = genreName;
 }

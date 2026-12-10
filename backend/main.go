@@ -2,11 +2,14 @@ package main
 
 import (
 	"context" // ★追加
+	"crypto/subtle"
 	"log"
+	"net"
 	"net/http"  // ★追加
 	"os"        // ★追加
 	"os/signal" // ★追加
-	"time"      // ★追加
+	"syscall"
+	"time" // ★追加
 
 	"kojan-map/router"
 	"kojan-map/shared/config"
@@ -44,6 +47,9 @@ import (
 func main() {
 	// Load configuration
 	cfg := config.Load()
+	if os.Getenv("RENDER") == "true" && cfg.APIOriginKey == "" {
+		log.Fatal("API_ORIGIN_KEY must be set on Render")
+	}
 
 	// Connect to database
 	db := config.ConnectDB(cfg)
@@ -99,6 +105,19 @@ func main() {
 	// Create Gin router
 	r := gin.Default()
 
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
+	})
+	if cfg.APIOriginKey != "" {
+		r.Use(func(c *gin.Context) {
+			if subtle.ConstantTimeCompare([]byte(c.GetHeader("X-Kojan-Origin-Key")), []byte(cfg.APIOriginKey)) != 1 {
+				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+				return
+			}
+			c.Next()
+		})
+	}
+
 	// CORS configuration
 	// Configから取得したURL（複数可）を使用するように統一
 	r.Use(cors.New(cors.Config{
@@ -126,7 +145,7 @@ func main() {
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// Start server
-	addr := "0.0.0.0:8080"
+	addr := net.JoinHostPort("0.0.0.0", cfg.ServerPort)
 	srv := &http.Server{
 		Addr:    addr,
 		Handler: r,
@@ -142,7 +161,7 @@ func main() {
 
 	// 終了シグナル待機 (Graceful Shutdown)
 	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 	<-quit
 	log.Println("Shutting down server...")
 

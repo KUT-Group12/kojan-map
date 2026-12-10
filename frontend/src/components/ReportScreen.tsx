@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { Flag, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
@@ -37,7 +38,7 @@ export function ReportScreen({
         toast.error('ログインが必要です');
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/posts/report`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/posts/report`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

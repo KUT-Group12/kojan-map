@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupTestData, createUser } from './setupTestData';
+import { createUser } from './setupTestData';
 
 test.describe('投稿機能E2E', () => {
   // 投稿機能テスト雛形

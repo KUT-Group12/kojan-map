@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { BusinessApplicationList } from './AdminDisplayBusinessApplicationList';
@@ -12,7 +13,7 @@ export default function ProcessBusinessRequestScreen() {
   useEffect(() => {
     const fetchApplications = async () => {
       try {
-        const res = await fetch('/api/admin/request');
+        const res = await apiFetch('/api/admin/request');
         if (!res.ok) throw new Error('Failed to fetch business requests');
         const data = await res.json();
         setApplications(data.requests || data);
@@ -26,7 +27,7 @@ export default function ProcessBusinessRequestScreen() {
   const handleApprove = async (requestId: number) => {
     if (!confirm('この事業者を承認しますか？')) return;
     try {
-      const res = await fetch(`/api/applications/${requestId}/approve`, { method: 'PUT' });
+      const res = await apiFetch(`/api/applications/${requestId}/approve`, { method: 'PUT' });
       if (!res.ok) throw new Error('Approval failed');
 
       setApplications((prev) => prev.filter((app) => app.requestId !== requestId));
@@ -40,7 +41,7 @@ export default function ProcessBusinessRequestScreen() {
   const handleReject = async (requestId: number) => {
     if (!confirm('この申請を却下しますか？')) return;
     try {
-      const res = await fetch(`/api/applications/${requestId}/reject`, { method: 'PUT' });
+      const res = await apiFetch(`/api/applications/${requestId}/reject`, { method: 'PUT' });
       if (!res.ok) throw new Error('Rejection failed');
 
       setApplications((prev) => prev.filter((app) => app.requestId !== requestId));

@@ -1,0 +1,4 @@
+build/
+.wrangler/
+test-results/
+e2e_report*.json

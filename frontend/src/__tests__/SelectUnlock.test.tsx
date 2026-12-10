@@ -23,7 +23,7 @@ describe('SelectUnlock', () => {
     blockedUsers: ['blocked-user-999', 'other-user-000'],
   } as any;
   const mockOnUpdateUser = vi.fn();
-  const TEST_API_URL = 'http://test-api.com';
+  const TEST_API_URL = 'http://localhost:8080';
 
   beforeEach(() => {
     vi.resetModules();

@@ -1,5 +1,5 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useEffect, useState, useRef } from 'react';
-import { Button } from './ui/button';
 import { API_BASE_URL } from '../lib/apiBaseUrl';
 import { getStoredJWT } from '../lib/auth';
 import { User, Block } from '../types';
@@ -32,7 +32,7 @@ export function UserBlockViewScreen({ user, onUpdateUser }: UserBlockViewScreenP
       try {
         const token = getStoredJWT && getStoredJWT();
         // 1. API仕様: GET /api/users/block/list?googleId=...
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_BASE_URL}/api/users/block/list?googleId=${user.googleId}`,
           {
             headers: {
@@ -51,7 +51,9 @@ export function UserBlockViewScreen({ user, onUpdateUser }: UserBlockViewScreenP
         // 2. レスポンス形式: { "blocks": [{ "id": 1, "userId": "...", "blockerId": "..." }, ...] }
         // APIから返ってきたデータの中から、自分がブロックしている相手(userId)のIDだけを抽出
         const blockedIds = data.blocks.map((block: Block) => block.blockedId).sort();
-        const currentBlockedIds = [...(currentUser.blockedUsers || [])].sort();
+        const currentBlockedIds = [
+          ...((userRef.current as UserWithBlocked).blockedUsers || []),
+        ].sort();
 
         // 変更がある場合のみ更新（無限ループ防止）
         if (JSON.stringify(blockedIds) !== JSON.stringify(currentBlockedIds)) {

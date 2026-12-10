@@ -1,10 +1,11 @@
 package config
 
 import (
-	"fmt"
 	"log"
+	"net"
 	"time" // timeパッケージを追加
 
+	mysqldriver "github.com/go-sql-driver/mysql"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -12,13 +13,16 @@ import (
 
 // ConnectDB establishes a database connection
 func ConnectDB(cfg *Config) *gorm.DB {
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
-		cfg.DBUser,
-		cfg.DBPassword,
-		cfg.DBHost,
-		cfg.DBPort,
-		cfg.DBName,
-	)
+	options := mysqldriver.NewConfig()
+	options.User = cfg.DBUser
+	options.Passwd = cfg.DBPassword
+	options.Net = "tcp"
+	options.Addr = net.JoinHostPort(cfg.DBHost, cfg.DBPort)
+	options.DBName = cfg.DBName
+	options.ParseTime = true
+	options.Loc = time.Local
+	options.Params = map[string]string{"charset": "utf8mb4"}
+	options.TLSConfig = cfg.DBTLS
 
 	var db *gorm.DB
 	var err error
@@ -27,7 +31,7 @@ func ConnectDB(cfg *Config) *gorm.DB {
 	maxRetries := 30
 	for i := 0; i < maxRetries; i++ {
 		// 接続試行中はエラーログを抑制するために Silent モードを使用
-		db, err = gorm.Open(mysql.Open(dsn), &gorm.Config{
+		db, err = gorm.Open(mysql.Open(options.FormatDSN()), &gorm.Config{
 			Logger: logger.Default.LogMode(logger.Silent),
 		})
 

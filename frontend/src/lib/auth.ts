@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 const JWT_STORAGE_KEY = 'kojanmap_jwt';
 const USER_STORAGE_KEY = 'kojanmap_user';
 
@@ -52,7 +53,7 @@ export async function exchangeGoogleTokenForJWT(
   token: string,
   role: UserRole
 ): Promise<ExchangeResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/exchange-token`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/auth/exchange-token`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -139,7 +140,7 @@ export interface BusinessProfile {
 
 // 事業者ダッシュボード統計情報を取得
 export async function getBusinessStats(token: string): Promise<BusinessStats> {
-  const response = await fetch(`${API_BASE_URL}/api/business/stats`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/stats`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -156,7 +157,7 @@ export async function getBusinessStats(token: string): Promise<BusinessStats> {
 
 // 事業者プロフィール情報を取得
 export async function getBusinessProfile(token: string): Promise<BusinessProfile> {
-  const response = await fetch(`${API_BASE_URL}/api/business/profile`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/profile`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -176,7 +177,7 @@ export async function updateBusinessProfile(
   token: string,
   profile: Partial<BusinessProfile>
 ): Promise<BusinessProfile> {
-  const response = await fetch(`${API_BASE_URL}/api/business/profile`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/profile`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -197,7 +198,7 @@ export async function uploadBusinessIcon(token: string, file: File): Promise<str
   const formData = new FormData();
   formData.append('file', file);
 
-  const response = await fetch(`${API_BASE_URL}/api/business/icon`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/icon`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -224,7 +225,7 @@ export async function uploadBusinessIcon(token: string, file: File): Promise<str
 
 // 事業者の投稿数を取得
 export async function getBusinessPostCount(token: string): Promise<number> {
-  const response = await fetch(`${API_BASE_URL}/api/business/posts/count`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/posts/count`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -246,13 +247,16 @@ export async function getBusinessRevenue(
   year: number,
   month: number
 ): Promise<{ revenue: number; currency: string }> {
-  const response = await fetch(`${API_BASE_URL}/api/business/revenue?year=${year}&month=${month}`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const response = await apiFetch(
+    `${API_BASE_URL}/api/business/revenue?year=${year}&month=${month}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (!response.ok) {
     throw new Error('売上情報の取得に失敗しました');
@@ -263,7 +267,7 @@ export async function getBusinessRevenue(
 
 // 事業者の名前を更新
 export async function updateBusinessName(token: string, name: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/business/name`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/name`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -283,7 +287,7 @@ export async function updateBusinessAddress(
   address: string,
   zipCode?: string
 ): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/business/address`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/address`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -299,7 +303,7 @@ export async function updateBusinessAddress(
 
 // 事業者の電話番号を更新
 export async function updateBusinessPhone(token: string, phone: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/business/phone`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/business/phone`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',

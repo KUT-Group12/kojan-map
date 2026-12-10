@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strings"
 	"time"
 
 	"kojan-map/user/config"
@@ -26,10 +25,6 @@ func (bs *BusinessService) UploadBusinessIcon(userID string, fileData io.Reader)
 
 	// Detect content type
 	mimeType := http.DetectContentType(data)
-	if !strings.HasPrefix(mimeType, "image/") {
-		// Default fallback or error? Handler checks this too, but for safety.
-		// If detection fails or is generic application/octet-stream, we might trust extension or just proceed.
-	}
 
 	// Encode to Base64
 	encoded := base64.StdEncoding.EncodeToString(data)

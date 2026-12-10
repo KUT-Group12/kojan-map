@@ -17,7 +17,7 @@ describe('SelectPostDeletion', () => {
   const mockPostId = 12345;
   const mockOnDelete = vi.fn();
   const mockOnClose = vi.fn();
-  const TEST_API_URL = 'http://test-api.com';
+  const TEST_API_URL = 'http://localhost:8080';
 
   beforeEach(() => {
     vi.resetModules();
@@ -56,10 +56,10 @@ describe('SelectPostDeletion', () => {
     expect(mockOnDelete).not.toHaveBeenCalled();
   });
 
-  it('削除が成功したとき、PUTメソッドで正しいURLとボディが送信されること', async () => {
+  it('削除が成功したとき、DELETEで正しいURLと投稿IDが送信されること', async () => {
     (global.fetch as any).mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ message: 'post anonymized' }),
+      json: async () => ({ message: 'post deleted' }),
     });
     await renderComponent();
 
@@ -70,9 +70,10 @@ describe('SelectPostDeletion', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        `${TEST_API_URL}/api/posts/anonymize`,
+        `${TEST_API_URL}/api/posts`,
         expect.objectContaining({
-          method: 'PUT', // 仕様に合わせたメソッド
+          method: 'DELETE',
+          body: JSON.stringify({ postId: mockPostId }),
         })
       );
       expect(toast.success).toHaveBeenCalledWith('投稿を削除しました');

@@ -12,12 +12,14 @@ type Config struct {
 	DBUser         string
 	DBPassword     string
 	DBName         string
+	DBTLS          string
 	ServerPort     string
 	JWTSecret      string
 	GoogleClientID string
 	AppEnv         string
 	FrontendURL    string
 	AllowedOrigins []string // ←追加
+	APIOriginKey   string
 }
 
 // Load loads configuration from environment variables with defaults
@@ -34,12 +36,14 @@ func Load() *Config {
 		DBUser:         getEnv("DB_USER", "root"),
 		DBPassword:     getEnv("DB_PASSWORD", ""),
 		DBName:         getEnv("DB_NAME", "kojanmap"),
+		DBTLS:          getEnv("DB_TLS", ""),
 		ServerPort:     getEnv("SERVER_PORT", "8080"),
 		JWTSecret:      jwtSecret,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
 		AppEnv:         getEnv("APP_ENV", "dev"),
 		FrontendURL:    getEnv("FRONTEND_URL", "http://localhost:5173"),
 		AllowedOrigins: getAllowedOrigins(),
+		APIOriginKey:   os.Getenv("API_ORIGIN_KEY"),
 	}
 }
 

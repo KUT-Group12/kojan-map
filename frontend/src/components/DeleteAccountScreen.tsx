@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -61,7 +62,7 @@ export function DeleteAccountScreen({
       }
 
       // API仕様: PUT /api/auth/withdrawal
-      const response = await fetch(`${API_BASE_URL}/api/auth/withdrawal`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/auth/withdrawal`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

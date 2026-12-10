@@ -2,7 +2,7 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Checkbox } from './ui/checkbox';
 import { useState } from 'react';
-import { MapPin, User, Building2, Loader2 } from 'lucide-react';
+import { MapPin, Loader2 } from 'lucide-react';
 import { exchangeGoogleTokenForJWT, storeJWT, storeUser } from '../lib/auth';
 import { useGoogleLogin } from '@react-oauth/google';
 
@@ -60,7 +60,6 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
 
         // バックエンドから返却されたロール（既存なら business の可能性あり）を使用
         onLogin(data.user.role as UserRole, userInfo.sub, userInfo.email);
-
       } catch (error) {
         console.error('Login Error:', error);
         alert('ログイン処理に失敗しました。');
@@ -137,6 +136,17 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 </span>
               )}
             </Button>
+          </div>
+          <div className="space-y-1 border-t pt-4 text-center text-sm">
+            <a
+              href="https://github.com/KUT-Group12/kojan-map/issues/new"
+              className="font-medium text-blue-600 hover:underline"
+            >
+              質問・不具合の報告（GitHub）
+            </a>
+            <p className="text-xs text-gray-600">
+              投稿は公開されます。個人情報は記載しないでください。
+            </p>
           </div>
         </CardContent>
       </Card>

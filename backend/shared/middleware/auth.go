@@ -4,8 +4,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"kojan-map/user/services"
+
+	"github.com/gin-gonic/gin"
 )
 
 // AuthMiddleware verifies the JWT token and sets user info in the context.

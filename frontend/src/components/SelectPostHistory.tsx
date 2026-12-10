@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from './ui/card';
 import { Post, User } from '../types';
@@ -52,7 +53,7 @@ export function SelectPostHistory({
         }
 
         // API仕様: GET /api/posts/history?googleId=...
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_BASE_URL}/api/posts/history?googleId=${user.googleId}`,
           {
             headers,
@@ -107,7 +108,7 @@ export function SelectPostHistory({
             <SelectPostDeletion
               postId={post.postId}
               onDelete={handleRemoveFromList}
-              onClose={() => { }}
+              onClose={() => {}}
             />
           }
         />

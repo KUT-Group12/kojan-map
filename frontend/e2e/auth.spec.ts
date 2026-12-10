@@ -54,11 +54,10 @@ test.describe('Auth E2E Tests', () => {
     await expect(page.locator('h1:has-text("Admin Dashboard")')).not.toBeVisible();
   });
 
-  test('AUTH-008: 認証切れ時にログイン画面にリダイレクトされる', async ({ page, request }) => {
+  test('AUTH-008: 認証切れ時にログイン画面にリダイレクトされる', async () => {
     // This test requires a separate way to generate an expired token,
     // as createUser will always return a valid one.
     // For now, we can skip it or implement a dedicated expired token generator.
     test.skip('Skipping due to need for expired token');
   });
 });
-

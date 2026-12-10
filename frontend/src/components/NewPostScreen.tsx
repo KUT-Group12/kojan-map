@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
@@ -48,13 +49,16 @@ export function NewPostScreen({
   const [selectedGenreId, setSelectedGenreId] = useState<string>(() => {
     // genresの中から "other" または "その他" を探す
     const other = genres.find(
-      (g) => (g.genreName as string) === 'other' || (g.genreName as string) === 'Others' || (g.genreName as string) === 'その他'
+      (g) =>
+        (g.genreName as string) === 'other' ||
+        (g.genreName as string) === 'Others' ||
+        (g.genreName as string) === 'その他'
     );
     return other ? other.genreId.toString() : genres[0]?.genreId?.toString() || '';
   });
   // const [selectedGenreId, setSelectedGenreId] = useState<string>(
   //   genres[0]?.genreId?.toString() || ''
-  // ); 
+  // );
   const selectedGenre = genres.find((g) => g.genreId.toString() === selectedGenreId) || null;
 
   // 初期値の優先順位を設定（引数があればそれを使い、なければデフォルト値を設定）
@@ -132,7 +136,7 @@ export function NewPostScreen({
         toast.error('ログインが必要です');
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/posts`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/posts`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

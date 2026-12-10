@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { getStoredJWT } from '../lib/auth';
 import { API_BASE_URL } from '../lib/apiBaseUrl';
@@ -33,7 +34,7 @@ export function SelectPostDeletion({ postId, onDelete, onClose }: SelectPostDele
       }
 
       // 2. バックエンドAPI呼び出し
-      const response = await fetch(`${API_BASE_URL}/api/posts`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/posts`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -49,7 +50,7 @@ export function SelectPostDeletion({ postId, onDelete, onClose }: SelectPostDele
       }
 
       // レスポンス: { "message": "post deleted" }
-      const data = await response.json();
+      await response.json();
 
       // 3. 成功時の処理
       toast.success('投稿を削除しました');

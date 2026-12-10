@@ -149,7 +149,7 @@ func (ah *AuthHandler) ExchangeToken(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.Error(err)
+		_ = c.Error(err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request: " + err.Error()})
 		return
 	}
@@ -157,7 +157,7 @@ func (ah *AuthHandler) ExchangeToken(c *gin.Context) {
 	// 1. Googleトークン検証
 	googleResp, err := ah.authService.VerifyGoogleToken(req.GoogleToken)
 	if err != nil {
-		c.Error(err)
+		_ = c.Error(err)
 		log.Printf("[ExchangeToken] error: %v, role: %s", err, req.Role)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
@@ -166,7 +166,7 @@ func (ah *AuthHandler) ExchangeToken(c *gin.Context) {
 	// 2. ユーザー登録またはログイン（セッション発行）
 	session, err := ah.userService.RegisterOrLogin(googleResp.Sub, googleResp.Email, req.Role)
 	if err != nil {
-		c.Error(err)
+		_ = c.Error(err)
 		log.Printf("[ExchangeToken] RegisterOrLogin error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -175,7 +175,7 @@ func (ah *AuthHandler) ExchangeToken(c *gin.Context) {
 	// 3. ユーザー情報取得
 	user, err := ah.authService.GetUserByID(googleResp.Sub)
 	if err != nil {
-		c.Error(err)
+		_ = c.Error(err)
 		log.Printf("[ExchangeToken] GetUserByID error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -184,7 +184,7 @@ func (ah *AuthHandler) ExchangeToken(c *gin.Context) {
 	// 4. JWT発行
 	jwttoken, err := ah.authService.GenerateJWT(user)
 	if err != nil {
-		c.Error(err)
+		_ = c.Error(err)
 		log.Printf("[ExchangeToken] GenerateJWT error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

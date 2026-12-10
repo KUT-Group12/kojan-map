@@ -1,9 +1,10 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { Button } from './ui/button';
 
 export function AdminSelectLogout() {
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', {
+      await apiFetch('/api/auth/logout', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

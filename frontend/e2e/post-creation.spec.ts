@@ -58,14 +58,8 @@ test.describe('Post Creation E2E Tests', () => {
     await openNewPostModal(page);
 
     // フォームに入力
-    await page.fill(
-      '[data-testid="post-title"]',
-      '位置情報テスト投稿'
-    );
-    await page.fill(
-      '[data-testid="post-description"]',
-      '位置情報テストです。'
-    );
+    await page.fill('[data-testid="post-title"]', '位置情報テスト投稿');
+    await page.fill('[data-testid="post-description"]', '位置情報テストです。');
 
     // ジャンルを選択
     await page.click('[data-testid="genre-select"]');
