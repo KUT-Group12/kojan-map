@@ -41,6 +41,18 @@ it('上流が HTML を返した場合は接続不可を JSON で返す', async (
   expect(await response.json()).toEqual({ error: 'backend-unavailable' });
 });
 
+it('PagesのAPI設定がない場合は実行時エラーではなく接続不可を返す', async () => {
+  const upstream = vi.fn();
+  vi.stubGlobal('fetch', upstream);
+  const response = await onRequest({
+    request: new Request('https://frontend.example/api/posts'),
+    env: {},
+  });
+  expect(upstream).not.toHaveBeenCalled();
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error: 'backend-unavailable' });
+});
+
 it.each(['render', 'tidb'])('%s の無料枠の上限が確認済みなら上流に接続しない', async (quota) => {
   const upstream = vi.fn();
   vi.stubGlobal('fetch', upstream);

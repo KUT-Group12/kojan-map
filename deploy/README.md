@@ -28,6 +28,7 @@ Cloudflare Pages Free が React を配信し、Pages Functions が同じ公開 U
 | --- | --- | --- |
 | 変数 | `API_ORIGIN` | Render サービスの HTTPS URL（例: `https://kojan-map-api.onrender.com`） |
 | 変数 | `QUOTA_EXHAUSTED` | 無料枠上限時のみ `render` または `tidb` |
+| 変数 | `VITE_GOOGLE_CLIENT_ID` | GitHub `demo` 環境に設定した Google OAuth クライアント ID |
 | Secret | `API_ORIGIN_KEY` | Render 側に登録する転送用のランダムな秘密 |
 
 5. Render の無料ワークスペースにリポジトリを接続します。Render CLI で `render blueprints validate render.yaml` を実行し、リポジトリの `render.yaml` が対象であることを確認して `render ea blueprints create` と `render ea blueprints approve` を使います。Render の `sync: false` 項目に TiDB のアプリ用認証情報、Google クライアント ID、公開 URL、Pages と同じ転送用の秘密を設定します。公開 URL は `FRONTEND_URL` と `ALLOWED_ORIGINS` の両方に使います。

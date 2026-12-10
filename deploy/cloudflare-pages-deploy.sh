@@ -5,6 +5,7 @@ set -euo pipefail
 : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is missing}"
 : "${RENDER_API_ORIGIN:?RENDER_API_ORIGIN is missing}"
 : "${API_ORIGIN_KEY:?API_ORIGIN_KEY is missing}"
+: "${VITE_GOOGLE_CLIENT_ID:?VITE_GOOGLE_CLIENT_ID is missing}"
 : "${GITHUB_SHA:?GITHUB_SHA is missing}"
 
 project_name=kojan-map
@@ -68,16 +69,21 @@ fi
 deployment_config=$(jq -n \
   --arg api_origin "$RENDER_API_ORIGIN" \
   --arg origin_key "$API_ORIGIN_KEY" \
+  --arg google_client_id "$VITE_GOOGLE_CLIENT_ID" \
   --arg quota "${HOSTING_QUOTA_EXHAUSTED:-}" \
-  '{
-    deployment_configs: {
-      production: {
+  'def config:
+    {
         env_vars: {
           API_ORIGIN: {type: "plain_text", value: $api_origin},
           API_ORIGIN_KEY: {type: "secret_text", value: $origin_key},
+          VITE_GOOGLE_CLIENT_ID: {type: "plain_text", value: $google_client_id},
           QUOTA_EXHAUSTED: (if $quota == "" then null else {type: "plain_text", value: $quota} end)
         }
-      }
+    };
+  {
+    deployment_configs: {
+      production: config,
+      preview: config
     }
   }')
 cloudflare_request PATCH "$api_base" "$deployment_config"

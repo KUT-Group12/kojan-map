@@ -12,6 +12,10 @@ export async function onRequest({ request, env }) {
     return unavailable(`free-tier-${env.QUOTA_EXHAUSTED}`);
   }
 
+  if (!env.API_ORIGIN || !env.API_ORIGIN_KEY) {
+    return unavailable('backend-unavailable');
+  }
+
   const origin = new URL(env.API_ORIGIN);
   if (origin.protocol !== 'https:' || origin.username || origin.password) {
     throw new Error('API_ORIGIN must be an HTTPS origin');
