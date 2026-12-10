@@ -88,7 +88,7 @@ test('user can load main app and fetch posts (real HTTP)', async ({ page }) => {
   expect(historyResponse.status()).toBe(200);
 });
 
-test.afterEach(async ({}, testInfo) => {
+test.afterEach(async (_fixtures, testInfo) => {
   if (testInfo.status !== 'passed') {
     console.log(`Test failed: ${testInfo.title}`);
     console.log(`Error: ${testInfo.error?.message}`);

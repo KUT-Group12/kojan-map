@@ -136,8 +136,8 @@ describe('DeleteAccountScreen', () => {
         expect.stringContaining('/api/auth/withdrawal'),
         expect.objectContaining({
           method: 'PUT',
+          headers: expect.objectContaining({ Authorization: 'Bearer mock-token' }),
           body: JSON.stringify({
-            googleId: mockUser.googleId,
             reason: '使わなくなったため',
           }),
         })

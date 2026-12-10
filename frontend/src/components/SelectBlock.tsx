@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
@@ -34,7 +35,7 @@ export function SelectBlock({ userId, onBlockUser, onClose }: SelectBlockProps) 
         setIsSubmitting(false);
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/users/block`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/users/block`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

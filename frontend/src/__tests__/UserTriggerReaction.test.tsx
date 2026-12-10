@@ -5,7 +5,7 @@ import { UserTriggerReaction } from '../components/UserTriggerReaction';
 import { toast } from 'sonner';
 
 // テスト用APIベースURL
-const TEST_API_URL = process.env.VITE_API_URL || 'http://127.0.0.1:8080';
+const TEST_API_URL = 'http://localhost:8080';
 
 // sonner のモック
 vi.mock('sonner', () => ({

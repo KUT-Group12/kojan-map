@@ -1,10 +1,11 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { LogOut, Check, ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { User } from '../types';
-import { getStoredJWT, removeStoredJWT, removeStoredUser } from '../lib/auth';
+import { getStoredJWT } from '../lib/auth';
 
 import { API_BASE_URL } from '../lib/apiBaseUrl';
 
@@ -27,7 +28,7 @@ export function LogoutScreen({ user, onLogout, onBack }: LogoutScreenProps) {
         setIsPending(false);
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/auth/logout`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

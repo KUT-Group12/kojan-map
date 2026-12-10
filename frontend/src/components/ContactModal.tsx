@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 // import { useState } from 'react';
 import { getStoredJWT } from '../lib/auth';
 import { useState, type FormEvent } from 'react';
@@ -36,7 +37,7 @@ export function ContactModal({ user, onClose }: ContactModalProps) {
     try {
       const token = getStoredJWT && getStoredJWT();
       // バックエンドAPI仕様に基づいたリクエスト
-      const response = await fetch(`${API_BASE_URL}/api/contact/validate`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/contact/validate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

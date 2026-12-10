@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { createUser, setupTestData } from './setupTestData';
+import { createUser, getE2EGenreName } from './setupTestData';
+import type { User } from '../src/types';
 
 test.describe('Reaction E2E Tests', () => {
   let postId: number;
-  let testUser: any;
+  let testUser: User;
   let testUserJwt: string;
 
   test.beforeAll(async ({ request }) => {
@@ -19,7 +20,7 @@ test.describe('Reaction E2E Tests', () => {
         description: 'This is a post for reaction tests.',
         latitude: 33.56,
         longitude: 133.54,
-        genre: (global as any).E2E_GENRE_NAME || 'food',
+        genre: getE2EGenreName(),
         images: [],
       },
     });
@@ -98,7 +99,7 @@ test.describe('Reaction E2E Tests', () => {
 
   test('REACT-003: リアクション数が正しく表示される', async ({ page, request }) => {
     // Create a dedicated post for this test to avoid conflicts
-    const { jwt, user } = await createUser(request, `reaction-count-user-${Math.random()}`, 'user');
+    const { jwt } = await createUser(request, `reaction-count-user-${Math.random()}`, 'user');
     const postRes = await request.post('/api/posts', {
       headers: { Authorization: `Bearer ${jwt}` },
       data: {
@@ -111,7 +112,6 @@ test.describe('Reaction E2E Tests', () => {
       },
     });
     expect(postRes.status()).toBe(201);
-    const newPost = await postRes.json();
 
     await page.reload();
     await openPostDetail(page);
@@ -127,7 +127,7 @@ test.describe('Reaction E2E Tests', () => {
     await expect(reactionCount).toHaveText('1');
   });
 
-  test('REACT-004: 自分の投稿にリアクションできる', async ({ page, request }) => {
+  test('REACT-004: 自分の投稿にリアクションできる', async ({ page }) => {
     // Log in as the user who created the post
     await page.addInitScript(
       (arg) => {

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { createUser, setupTestData } from './setupTestData';
+import { createUser, getE2EGenreName } from './setupTestData';
+import type { User } from '../src/types';
 
 test.describe('通報機能 E2Eテスト', () => {
   let postId: number;
-  let postAuthor: any;
+  let postAuthor: User;
   let postAuthorJwt: string;
 
   test.beforeAll(async ({ request }) => {
@@ -19,7 +20,7 @@ test.describe('通報機能 E2Eテスト', () => {
         description: 'This is a post for report tests.',
         latitude: 33.561,
         longitude: 133.541,
-        genre: (global as any).E2E_GENRE_NAME || 'food',
+        genre: getE2EGenreName(),
         images: [],
       },
     });
@@ -83,7 +84,7 @@ test.describe('通報機能 E2Eテスト', () => {
     await expect(validationMessage).toContainText(/理由/);
   });
 
-  test('REPORT-003: 同じ投稿を重複通報できない', async ({ page, request }) => {
+  test('REPORT-003: 同じ投稿を重複通報できない', async ({ request }) => {
     const { jwt: reporterJwt } = await createUser(request, `reporter-${Math.random()}`, 'user');
 
     // First report

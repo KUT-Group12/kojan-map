@@ -1,10 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
-import { cn } from './ui/utils';
-import { API_BASE_URL } from '../lib/apiBaseUrl';
+import { useState, useEffect, useMemo } from 'react';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Badge } from './ui/badge';
-import { Search, Loader2 } from 'lucide-react'; // Loader2を追加
+import { Search } from 'lucide-react';
 import { Post, User } from '../types';
 // 不要になった GENRE_MAP, genreColors, genreLabels のインポートを削除
 // もし検索条件のプルダウンを作るために genreLabels が必要な場合は残しますが、
@@ -13,25 +11,24 @@ import { Post, User } from '../types';
 interface SidebarProps {
   user: User;
   posts: Post[];
+  postsUnavailable?: boolean;
   onFilterChange: (filteredPosts: Post[]) => void;
   onPinClick: (post: Post) => void;
 }
 
 type DateFilterType = 'all' | 'today' | 'week' | 'month';
 
-export function Sidebar({ user, posts: initialPosts, onFilterChange, onPinClick }: SidebarProps) {
+export function Sidebar({
+  user,
+  posts: initialPosts,
+  postsUnavailable,
+  onFilterChange,
+  onPinClick,
+}: SidebarProps) {
   const [searchKeyword, setSearchKeyword] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<string>('all'); // string型に変更
   const [dateFilter, setDateFilter] = useState<DateFilterType>('all');
-  const [apiPosts, setApiPosts] = useState<Post[]>(initialPosts);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const initialPostsRef = useRef(initialPosts);
-  useEffect(() => {
-    initialPostsRef.current = initialPosts;
-  }, [initialPosts]);
-
-  useEffect(() => {
+  const apiPosts = useMemo(() => {
     // クライアントサイドフィルタリング
     let result = [...initialPosts];
 
@@ -54,14 +51,11 @@ export function Sidebar({ user, posts: initialPosts, onFilterChange, onPinClick 
 
     // 3. Date Filter
     if (dateFilter !== 'all') {
-      const now = new Date();
-      const postDate = (dateStr: string) => new Date(dateStr);
-
       result = result.filter((post) => {
         if (!post.postDate) return false;
 
         const d = new Date(post.postDate);
-        if (isNaN(d.getTime())) return false; // Invalid 
+        if (isNaN(d.getTime())) return false; // Invalid
 
         // リセットした日付比較 (時刻を無視)
         const checkDate = new Date(d);
@@ -82,7 +76,7 @@ export function Sidebar({ user, posts: initialPosts, onFilterChange, onPinClick 
       });
     }
 
-    setApiPosts(result);
+    return result;
   }, [searchKeyword, selectedGenre, dateFilter, initialPosts]);
 
   useEffect(() => {
@@ -151,14 +145,13 @@ export function Sidebar({ user, posts: initialPosts, onFilterChange, onPinClick 
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-12 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin mb-2" />
-            <p className="text-sm">検索中...</p>
-          </div>
-        ) : apiPosts.length === 0 ? (
+        {apiPosts.length === 0 ? (
           <div className="p-12 text-center text-slate-500">
-            <p className="text-sm">該当する投稿が見つかりませんでした</p>
+            <p className="text-sm">
+              {postsUnavailable
+                ? '投稿を取得できませんでした'
+                : '該当する投稿が見つかりませんでした'}
+            </p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">

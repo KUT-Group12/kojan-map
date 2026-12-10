@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createUser } from './setupTestData';
+import { createUser, getE2EGenreName } from './setupTestData';
 
 test.describe('E2E Integration Tests', () => {
   test.beforeEach(async ({ page, request }) => {
@@ -59,7 +59,7 @@ test.describe('E2E Integration Tests', () => {
         description: 'React to me',
         latitude: 33.58,
         longitude: 133.53,
-        genre: (global as any).E2E_GENRE_NAME || 'food',
+        genre: getE2EGenreName(),
         images: [],
       },
     });
@@ -87,7 +87,7 @@ test.describe('E2E Integration Tests', () => {
     expect(Number(newCount)).toBeGreaterThan(Number(initialCount));
   });
 
-  test('E2E-004: 通報送信から管理画面での確認', async ({ page, request, browser }) => {
+  test('E2E-004: 通報送信から管理画面での確認', async ({ request, browser }) => {
     // 1. 一般ユーザーで投稿を作成
     const { jwt: posterJwt } = await createUser(request, `poster-${Math.random()}`, 'user');
     const postRes = await request.post('/api/posts', {
@@ -97,7 +97,7 @@ test.describe('E2E Integration Tests', () => {
         description: 'This post will be reported.',
         latitude: 33.59,
         longitude: 133.52,
-        genre: (global as any).E2E_GENRE_NAME || 'food',
+        genre: getE2EGenreName(),
         images: [],
       },
     });
@@ -118,7 +118,11 @@ test.describe('E2E Integration Tests', () => {
     // 3. 管理者ユーザーでログイン (新しいコンテキストを使用)
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
-    const { jwt: adminJwt, user: adminUser } = await createUser(request, `admin-${Math.random()}`, 'admin');
+    const { jwt: adminJwt, user: adminUser } = await createUser(
+      request,
+      `admin-${Math.random()}`,
+      'admin'
+    );
 
     // localStorageに管理者情報をセット
     await adminPage.addInitScript(
@@ -140,7 +144,7 @@ test.describe('E2E Integration Tests', () => {
     await adminContext.close();
   });
 
-  test('E2E-005: 事業者申請から承認までの流れ', async ({ page, request, browser }) => {
+  test('E2E-005: 事業者申請から承認までの流れ', async ({ request, browser }) => {
     // 1. 一般ユーザーが事業者申請 (APIで実行)
     const { jwt: applicantJwt } = await createUser(request, `applicant-${Math.random()}`, 'user');
     await request.post('/api/business/application', {
@@ -156,7 +160,11 @@ test.describe('E2E Integration Tests', () => {
     // 2. 管理者でログインして承認
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
-    const { jwt: adminJwt, user: adminUser } = await createUser(request, `admin-biz-${Math.random()}`, 'admin');
+    const { jwt: adminJwt, user: adminUser } = await createUser(
+      request,
+      `admin-biz-${Math.random()}`,
+      'admin'
+    );
 
     await adminPage.addInitScript(
       (data) => {
@@ -175,7 +183,9 @@ test.describe('E2E Integration Tests', () => {
     // 承認ボタンをクリック (行の中にあると仮定)
     // 実際のDOM構造に依存するため、テキストベースで探す
     // 例: "Integration Biz" の親要素(行)の中にある "承認" ボタン
-    const approveBtn = adminPage.locator('tr', { has: row }).getByRole('button', { name: /承認|Approve/ });
+    const approveBtn = adminPage
+      .locator('tr', { has: row })
+      .getByRole('button', { name: /承認|Approve/ });
     await approveBtn.click();
 
     // 承認完了の確認 (トーストや状態変化)

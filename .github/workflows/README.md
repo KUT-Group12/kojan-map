@@ -26,28 +26,18 @@
   - `go test -v ./...`
   - カバレッジレポート生成
 - **frontend-test**: TypeScriptのユニットテスト
-  - `npm test`
+  - `npm run test:run`
 
 ### 3. Deploy (`deploy.yml`)
 
-**トリガー**: `main`ブランチへのpush（のみ）
+**トリガー**: `main` への push または手動実行
 
-**ジョブ:**
-1. **lint**: Lintワークフローを実行
-2. **test**: Testワークフローを実行
-3. **deploy**: EC2へSSH接続してデプロイ
-   - `git pull origin main`
-   - `docker compose down`
-   - `docker compose up -d --build`
-4. **notify**: デプロイ結果を通知（オプション）
+1. Lint と Test を実行する
+2. 検査したコミットを Render にデプロイし、起動を確認する
+3. React と Pages Function を Cloudflare Pages に配信する
+4. 公開ページと API の応答を確認する
 
-**必要なGitHub Secrets:**
-- `SATOKEN_SECRET`: EC2へのSSH接続用の秘密鍵
-
-**デプロイ先:**
-- EC2ホスト: `3.92.98.19`
-- SSHユーザー: `ubuntu`
-- プロジェクトパス: `/home/kojan-map`
+配信先の登録、無料枠の設定、GitHub の認証情報は [無料枠でのデモ公開](../../deploy/README.md) を参照してください。
 
 ### 4. Slack Notify (`slack-notify.yml`)
 
@@ -72,7 +62,7 @@ go test ./...
 cd frontend
 npm run lint
 npm run format:check
-npm test
+npm run test:run
 ```
 
 ---
@@ -81,36 +71,9 @@ npm test
 
 ### デプロイが失敗する場合
 
-1. **Lint/Testの失敗**: 
-   - ローカルで`lint`と`test`を実行して問題を修正
-   
-2. **SSH接続エラー**:
-   - GitHub Secretsに`SATOKEN_SECRET`が正しく登録されているか確認
-   - EC2のセキュリティグループでSSH接続が許可されているか確認
+- Lint や Test のログに失敗がある場合は、該当箇所を修正して検査を再実行します。
+- Render が起動しない場合は、デプロイ ID から起動ログを開き、環境変数と TiDB の接続状況を確認します。
+- Cloudflare への配信が失敗した場合は、Pages プロジェクト名、アカウント ID、API トークンの権限、公開 URL を確認します。
+- 配信後に問題が見つかった場合は、Render と Cloudflare の配信履歴から同じリリースの組にロールバックします。
 
-3. **Docker起動エラー**:
-   - EC2にログインして`docker compose logs`で詳細を確認
-   - `.env`ファイルが正しく配置されているか確認
-
-### ロールバック方法
-
-デプロイに問題がある場合、EC2に直接ログインしてロールバック：
-
-```bash
-ssh ubuntu@3.92.98.19
-cd /home/kojan-map
-
-# 前のバージョンに戻す
-git reset --hard <previous-commit-hash>
-docker compose down
-docker compose up -d --build
-```
-
----
-
-## セキュリティ注意事項
-
-> [!CAUTION]
-> - SSH秘密鍵は絶対にGitにコミットしないでください
-> - `.env`ファイルは`.gitignore`に含まれています
-> - `SATOKEN_SECRET`は暗号化されたGitHub Secretsで管理されています
+Cloudflare と Render の API トークン、転送用の秘密は GitHub Secrets に登録します。Pages の Production 環境変数と Secret は配信時に Cloudflare API 経由で同期します。

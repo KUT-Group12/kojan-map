@@ -1,10 +1,11 @@
 package services
 
 import (
-	"github.com/stretchr/testify/assert"
 	"kojan-map/user/models"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestBlockService_BlockUser(t *testing.T) {

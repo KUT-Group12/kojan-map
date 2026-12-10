@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { User } from '../types';
 import { Button } from './ui/button';
@@ -31,7 +32,7 @@ export function SelectUnlock({ userId, user, onUpdateUser }: SelectUnlockProps) 
 
       // 1. API仕様: DELETE /api/users/block
       // リクエストボディ形式で userId(相手) と blockerId(自分) を送信
-      const response = await fetch(`${API_BASE_URL}/api/users/block`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/users/block`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -47,7 +48,7 @@ export function SelectUnlock({ userId, user, onUpdateUser }: SelectUnlockProps) 
         throw new Error('ブロック解除に失敗しました');
       }
 
-      const data = await response.json();
+      await response.json();
 
       // 2. フロントエンド側の状態を更新
       // 現在のブロックリストから削除したユーザーを除外する

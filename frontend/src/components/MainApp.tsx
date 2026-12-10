@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useEffect, useCallback } from 'react';
 import { getStoredJWT } from '../lib/auth';
 import { API_BASE_URL } from '../lib/apiBaseUrl';
@@ -16,8 +17,6 @@ import { Post, Place, User, Business, Genre } from '../types';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 // import { PinGenre } from '../types'
-
-
 
 interface MainAppProps {
   user: User;
@@ -45,6 +44,7 @@ export type PostDetail = Post & {
 
 export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps) {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [postsUnavailable, setPostsUnavailable] = useState(false);
   const [places, setPlaces] = useState<Place[]>([]);
   const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
   const [selectedPost, setSelectedPost] = useState<DisplayPost | null>(null);
@@ -72,8 +72,8 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
   useEffect(() => {
     const fetchGenres = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/genres`);
-        if (!res.ok) throw new Error('ジャンル取得失敗');
+        const res = await apiFetch(`${API_BASE_URL}/api/genres`);
+        if (!res.ok) return;
         const data = await res.json();
         setGenres(data.genres || []);
       } catch (e) {
@@ -95,7 +95,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
         return;
       }
 
-      const postsRes = await fetch(`${API_BASE_URL}/api/posts/history`, {
+      const postsRes = await apiFetch(`${API_BASE_URL}/api/posts/history`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -104,7 +104,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
       const postsData = await postsRes.json();
       setUserPosts(postsData.posts || []);
 
-      const reactionsRes = await fetch(`${API_BASE_URL}/api/posts/history/reactions`, {
+      const reactionsRes = await apiFetch(`${API_BASE_URL}/api/posts/history/reactions`, {
         // Backend reuse
         headers: {
           Authorization: `Bearer ${token}`,
@@ -124,7 +124,11 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const postsRes = await fetch(`${API_BASE_URL}/api/posts`);
+        const postsRes = await apiFetch(`${API_BASE_URL}/api/posts`);
+        if (!postsRes.ok) {
+          setPostsUnavailable(true);
+          return;
+        }
         const postsData = await postsRes.json();
         const rawPosts = (postsData.posts ?? postsData ?? []) as (Post & {
           latitude: number;
@@ -136,7 +140,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
         const placeIds = rawPosts.map((p) => p.placeId);
         let scaleMap: Record<number, number> = {};
         try {
-          const scaleRes = await fetch(`${API_BASE_URL}/api/posts/pin/scales`, {
+          const scaleRes = await apiFetch(`${API_BASE_URL}/api/posts/pin/scales`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ placeIds }),
@@ -182,6 +186,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
         const placesArr = Array.from(placeMap.values());
         setPlaces(placesArr);
       } catch (error) {
+        setPostsUnavailable(true);
         console.error('データ取得失敗:', error);
       }
     };
@@ -203,7 +208,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
     setSelectedPlace(relatedPlace || null);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`);
+      const response = await apiFetch(`${API_BASE_URL}/api/posts/detail?postId=${post.postId}`);
       if (!response.ok) throw new Error('詳細取得に失敗しました');
       if (response.ok) {
         const data = await response.json();
@@ -343,10 +348,10 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
         pinsArray.map((p) =>
           p.userId === bizUser.userId
             ? {
-              ...p,
-              businessName: bizUser.businessName,
-              // 事業者の場合は userName ではなく businessName を優先
-            }
+                ...p,
+                businessName: bizUser.businessName,
+                // 事業者の場合は userName ではなく businessName を優先
+              }
             : p
         );
       setPosts(updatePins(posts as DisplayPost[]));
@@ -387,6 +392,7 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
             <Sidebar
               user={user}
               posts={posts}
+              postsUnavailable={postsUnavailable}
               onFilterChange={setFilteredPosts}
               onPinClick={handlePinClick}
             />
@@ -417,20 +423,20 @@ export function MainApp({ user, business, onLogout, onUpdateUser }: MainAppProps
               onNavigateToDeleteAccount={() => setCurrentView('deleteAccount')}
             />
           ) : // ★変更: ローディング状態を追加し、取得したデータを渡す
-            isLoadingUserData ? (
-              <div className="flex-1 flex items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-              </div>
-            ) : (
-              <UserDisplayMyPage
-                user={user}
-                posts={userPosts} // ★変更: MainAppで取得したデータ
-                reactedPosts={userReactedPosts} // ★変更: MainAppで取得したデータ
-                onPinClick={handlePinClick}
-                onUpdateUser={handleUpdateUser}
-                onNavigateToDeleteAccount={() => setCurrentView('deleteAccount')}
-              />
-            ))}
+          isLoadingUserData ? (
+            <div className="flex-1 flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : (
+            <UserDisplayMyPage
+              user={user}
+              posts={userPosts} // ★変更: MainAppで取得したデータ
+              reactedPosts={userReactedPosts} // ★変更: MainAppで取得したデータ
+              onPinClick={handlePinClick}
+              onUpdateUser={handleUpdateUser}
+              onNavigateToDeleteAccount={() => setCurrentView('deleteAccount')}
+            />
+          ))}
 
         {currentView === 'dashboard' && user.role === 'business' && (
           <BusinessDashboard

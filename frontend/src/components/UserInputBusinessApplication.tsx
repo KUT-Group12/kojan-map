@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 //事業者申請 M2-7-1
 import React, { useState } from 'react';
 import { Button } from './ui/button';
@@ -54,7 +55,7 @@ export function UserInputBusinessApplication({
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/business/application`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/business/application`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

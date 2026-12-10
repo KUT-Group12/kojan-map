@@ -163,17 +163,17 @@ func (us *UserService) handleDBError(err error) error {
 
 // DeleteUser ユーザーを削除（退会）
 func (us *UserService) DeleteUser(googleID string) error {
-		// 退会前にANONYMOUSユーザーが存在しなければ作成
-		anonymous := models.User{
-			GoogleID:         "ANONYMOUS",
-			Gmail:            "anonymous@kojanmap.local",
-			Role:             shared.RoleUser,
-			RegistrationDate: time.Now(),
-		}
-		var count int64
-		if err := us.db.Model(&models.User{}).Where("googleId = ?", "ANONYMOUS").Count(&count).Error; err == nil && count == 0 {
-			_ = us.db.Create(&anonymous) // 失敗しても続行（既存ならOK）
-		}
+	// 退会前にANONYMOUSユーザーが存在しなければ作成
+	anonymous := models.User{
+		GoogleID:         "ANONYMOUS",
+		Gmail:            "anonymous@kojanmap.local",
+		Role:             shared.RoleUser,
+		RegistrationDate: time.Now(),
+	}
+	var count int64
+	if err := us.db.Model(&models.User{}).Where("googleId = ?", "ANONYMOUS").Count(&count).Error; err == nil && count == 0 {
+		_ = us.db.Create(&anonymous) // 失敗しても続行（既存ならOK）
+	}
 	if googleID == "" {
 		return errors.New("googleID is required")
 	}
@@ -190,7 +190,7 @@ func (us *UserService) DeleteUser(googleID string) error {
 		if err := tx.Model(&models.Post{}).
 			Where("userId = ?", googleID).
 			Updates(map[string]interface{}{
-				"userId": "ANONYMOUS",
+				"userId":    "ANONYMOUS",
 				"deletedAt": time.Now(),
 			}).Error; err != nil {
 			fmt.Printf("[退会エラー] 投稿匿名化失敗: %v\n", err)

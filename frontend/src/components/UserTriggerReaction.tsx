@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState } from 'react';
 import { Heart, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
@@ -40,7 +41,7 @@ export function UserTriggerReaction({
         toast.error('認証情報がありません。再度ログインしてください。');
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/posts/reaction`, {
+      const response = await apiFetch(`${API_BASE_URL}/api/posts/reaction`, {
         method: method,
         headers: {
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/apiFetch';
 import { useState, useEffect } from 'react';
 import { LoadingScreen } from './components/LoadingScreen';
 import { LoginScreen } from './components/LoginScreen';
@@ -59,9 +60,12 @@ export default function App() {
           }
 
           // 2. サーバー側でユーザー存在チェック (DBリセット対策)
-          const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+          const res = await apiFetch(`${API_BASE_URL}/api/auth/me`, {
             headers: { Authorization: `Bearer ${token}` },
           });
+
+          // 一時的な障害や無料枠の上限で、保存済みセッションを破棄しない。
+          if (res.status === 429 || res.status === 503) return;
 
           if (!res.ok) {
             logout();

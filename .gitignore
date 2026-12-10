@@ -3,6 +3,7 @@
 .env.backend
 .env.*
 .env
+.envrc
 
 # IDE
 .vscode/
@@ -46,6 +47,7 @@ build/
 test-results/
 frontend/build/
 frontend/test-results/
+frontend/.wrangler/
 Thumbs.db
 
 # Docker

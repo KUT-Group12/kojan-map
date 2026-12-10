@@ -7,7 +7,7 @@ import { User } from '../types';
 vi.stubGlobal('fetch', vi.fn());
 
 // テスト用APIベースURL
-const TEST_API_URL = process.env.VITE_API_URL || 'http://127.0.0.1:8080';
+const TEST_API_URL = 'http://localhost:8080';
 
 // 子コンポーネント SelectUnlock のモック
 vi.mock('../components/SelectUnlock', () => ({

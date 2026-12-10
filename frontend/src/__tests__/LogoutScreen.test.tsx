@@ -29,6 +29,8 @@ describe('LogoutScreen', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    localStorage.setItem('kojanmap_sessionId', 'test-session');
     // 3. 各テストの前に fetch を Mock 関数として登録する
     vi.stubGlobal('fetch', vi.fn());
   });
@@ -43,10 +45,12 @@ describe('LogoutScreen', () => {
   });
 
   it('ログアウトボタンをクリックするとAPIが呼ばれ、成功時に onLogout が実行されること', async () => {
-    getFetchMock().mockResolvedValue({
-      ok: true,
-      json: async () => ({ message: 'logged out' }),
-    });
+    let resolveLogout: (response: Response) => void = () => {};
+    getFetchMock().mockReturnValue(
+      new Promise<Response>((resolve) => {
+        resolveLogout = resolve;
+      })
+    );
 
     render(<LogoutScreen user={mockUser} onLogout={mockOnLogout} onBack={mockOnBack} />);
 
@@ -59,20 +63,25 @@ describe('LogoutScreen', () => {
       // ボタンの中のテキストが「ログアウト中...」に変わっているか確認
       expect(logoutButton).toHaveTextContent('ログアウト中...');
     });
+    resolveLogout(Response.json({ message: 'logged out' }));
 
     // 2. 最終的な処理（API呼ばれたか等）の確認
     await waitFor(() => {
       expect(getFetchMock()).toHaveBeenCalledWith(
         expect.stringContaining('/api/auth/logout'),
-        expect.any(Object)
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify({ sessionId: 'test-session' }),
+        })
       );
       expect(toast.success).toHaveBeenCalledWith('ログアウトしました');
       expect(mockOnLogout).toHaveBeenCalled();
+      expect(localStorage.getItem('kojanmap_sessionId')).toBeNull();
     });
   });
 
   it('APIエラーが発生しても、最終的に onLogout が実行されること', async () => {
-    getFetchMock().mockResolvedValue({ ok: false });
+    getFetchMock().mockResolvedValue(new Response('logout failed', { status: 503 }));
 
     render(<LogoutScreen user={mockUser} onLogout={mockOnLogout} onBack={mockOnBack} />);
 

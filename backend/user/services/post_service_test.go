@@ -1,11 +1,12 @@
 package services
 
 import (
-	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 	"kojan-map/user/models"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"gorm.io/gorm"
 )
 
 // テスト用DB初期化（全テーブルTRUNCATE）
