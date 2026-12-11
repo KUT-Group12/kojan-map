@@ -96,6 +96,9 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          <p className="text-sm leading-relaxed text-slate-600">
+            高知の地域情報を地図で共有するSNSです。グルメ、イベント、景色、お店などの情報を位置情報付きで投稿・閲覧し、地域の人や訪問者と共有できます。
+          </p>
           <div className="space-y-4">
             <div className="flex items-start space-x-2">
               <Checkbox
@@ -138,6 +141,18 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             </Button>
           </div>
           <div className="space-y-1 border-t pt-4 text-center text-sm">
+            <a href="/about.html" className="font-medium text-blue-600 hover:underline">
+              サービス概要
+            </a>
+            <span className="px-2 text-gray-400" aria-hidden="true">
+              ·
+            </span>
+            <a href="/privacy.html" className="font-medium text-blue-600 hover:underline">
+              プライバシーポリシー
+            </a>
+            <span className="px-2 text-gray-400" aria-hidden="true">
+              ·
+            </span>
             <a
               href="https://github.com/KUT-Group12/kojan-map/issues/new"
               className="font-medium text-blue-600 hover:underline"
