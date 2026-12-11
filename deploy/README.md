@@ -32,10 +32,12 @@ Render に配信し、Cloudflare Pages の Production/Preview 設定を同期し
 | `RENDER_OWNER_ID` | 任意。API key が Render workspace を1つだけ参照できる場合は自動検出 |
 
 現在のローカル設定では Cloudflare token は無効（API が 401/403）、Google
-client ID と Render API key は未登録です。スクリプトはこれらを不足項目として
-表示し、値そのものは出力しません。Render owner ID も自動検出できない場合だけ
-不足として表示します。秘密値をチャットや Git に貼らず、ローカルの `.envrc`
-を更新してください。
+client ID と Render API key は未登録です。対話端末でスクリプトを実行すると、
+Cloudflare token、Google client ID、Render API key を必要な場合だけ尋ねます。
+token/key の入力は画面に表示されず、GitHub Secrets に直接登録します。
+Render owner ID は API key から自動検出し、複数候補などの場合だけ尋ねます。
+非対話実行では不足項目名だけを表示します。秘密値をチャットや Git に貼る必要は
+ありません。
 
 `gh auth login` は済んでおり、Terraform 実行前に GitHub CLI から認証 token を
 取得します。Terraform apply は変更内容を表示して確認を求めます。

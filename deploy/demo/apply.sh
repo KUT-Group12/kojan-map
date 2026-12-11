@@ -11,9 +11,10 @@ if [[ -f "$repo_root/.envrc" ]]; then
   set +a
 fi
 
-cloudflare_access_ok=0
-if [[ -n "${CLOUDFLARE_API_TOKEN:-}" &&
-      -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] &&
+cloudflare_token_has_pages_access() {
+  [[ -n "${CLOUDFLARE_API_TOKEN:-}" &&
+    -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || return 1
+
   python3 - <<'PY'
 import json
 import os
@@ -36,7 +37,16 @@ for url in urls:
     if not data.get("success"):
         raise SystemExit(1)
 PY
-then
+}
+
+if ! cloudflare_token_has_pages_access && [[ -t 0 ]]; then
+  read -r -s -p "Enter an active Cloudflare Pages Edit token: " CLOUDFLARE_API_TOKEN
+  printf '\n'
+  export CLOUDFLARE_API_TOKEN
+fi
+
+cloudflare_access_ok=0
+if cloudflare_token_has_pages_access; then
   cloudflare_access_ok=1
 else
   echo "CLOUDFLARE_API_TOKEN is invalid or lacks Pages read access." >&2
@@ -78,6 +88,17 @@ PY
   export GOOGLE_CLIENT_ID
 fi
 
+if [[ -z "${GOOGLE_CLIENT_ID:-}" && -t 0 ]]; then
+  read -r -p "Enter the Google OAuth Web client ID: " GOOGLE_CLIENT_ID
+  export GOOGLE_CLIENT_ID
+fi
+
+if [[ -z "${RENDER_API_KEY:-}" && -t 0 ]]; then
+  read -r -s -p "Enter a Render API key: " RENDER_API_KEY
+  printf '\n'
+  export RENDER_API_KEY
+fi
+
 if [[ -z "${RENDER_OWNER_ID:-}" && -n "${RENDER_API_KEY:-}" ]]; then
   RENDER_OWNER_ID=$(python3 - <<'PY'
 import json
@@ -103,6 +124,11 @@ PY
   export RENDER_OWNER_ID
 fi
 
+if [[ -z "${RENDER_OWNER_ID:-}" && -t 0 ]]; then
+  read -r -p "Enter the Render workspace ID (usr-... or tea-...): " RENDER_OWNER_ID
+  export RENDER_OWNER_ID
+fi
+
 required_vars=(
   API_ORIGIN_KEY
   CLOUDFLARE_ACCOUNT_ID
@@ -113,8 +139,10 @@ required_vars=(
   KOJAN_TIDB_DB_PORT
   KOJAN_TIDB_DB_USER
   RENDER_API_KEY
-  RENDER_OWNER_ID
 )
+if [[ -n "${RENDER_API_KEY:-}" && -z "${RENDER_OWNER_ID:-}" ]]; then
+  required_vars+=(RENDER_OWNER_ID)
+fi
 
 missing=()
 for name in "${required_vars[@]}"; do
@@ -125,7 +153,10 @@ done
 
 if ((${#missing[@]} > 0)); then
   printf 'Missing local configuration: %s\n' "${missing[*]}" >&2
-  printf 'Add these values to .envrc (do not commit or paste secrets into chat).\n' >&2
+  printf 'Enter these values interactively or add them to .envrc; do not commit or paste secrets into chat.\n' >&2
+  if ((cloudflare_access_ok == 0)); then
+    echo "Replace CLOUDFLARE_API_TOKEN with an active token that can edit Pages." >&2
+  fi
   exit 1
 fi
 
