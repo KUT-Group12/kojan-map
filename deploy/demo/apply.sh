@@ -40,6 +40,13 @@ PY
 }
 
 if ! cloudflare_token_has_pages_access && [[ -t 0 ]]; then
+  cat >&2 <<'EOF'
+Cloudflare token setup:
+  Open https://dash.cloudflare.com/?to=/:account/api-tokens
+  Create Token > Create Custom Token
+  Add Account permission "Cloudflare Pages: Edit" for the account containing
+  the kojan-map Pages project, then create and copy the token.
+EOF
   read -r -s -p "Enter an active Cloudflare Pages Edit token: " CLOUDFLARE_API_TOKEN
   printf '\n'
   export CLOUDFLARE_API_TOKEN
@@ -89,11 +96,26 @@ PY
 fi
 
 if [[ -z "${GOOGLE_CLIENT_ID:-}" && -t 0 ]]; then
+  cat >&2 <<'EOF'
+Google OAuth client setup:
+  Open https://console.cloud.google.com/auth/clients
+  Create client > Web application.
+  Add https://kojan-map.pages.dev under Authorized JavaScript origins.
+  Copy the Client ID (not a client secret). If Google asks for branding first,
+  use https://kojan-map.pages.dev/about.html and
+  https://kojan-map.pages.dev/privacy.html as the home and privacy URLs.
+EOF
   read -r -p "Enter the Google OAuth Web client ID: " GOOGLE_CLIENT_ID
   export GOOGLE_CLIENT_ID
 fi
 
 if [[ -z "${RENDER_API_KEY:-}" && -t 0 ]]; then
+  cat >&2 <<'EOF'
+Render API key setup:
+  Open https://dashboard.render.com/u/settings?add-api-key
+  Create an API key for the workspace where kojan-map-api will run.
+  Grant Services: Read & Write and Deploys: Run, then generate and copy it.
+EOF
   read -r -s -p "Enter a Render API key: " RENDER_API_KEY
   printf '\n'
   export RENDER_API_KEY
@@ -125,6 +147,7 @@ PY
 fi
 
 if [[ -z "${RENDER_OWNER_ID:-}" && -t 0 ]]; then
+  echo "Find the workspace ID in its Render dashboard URL or workspace settings." >&2
   read -r -p "Enter the Render workspace ID (usr-... or tea-...): " RENDER_OWNER_ID
   export RENDER_OWNER_ID
 fi
