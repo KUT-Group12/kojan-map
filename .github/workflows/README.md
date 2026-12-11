@@ -37,7 +37,10 @@
 3. React と Pages Function を Cloudflare Pages に配信する
 4. 公開ページと API の応答を確認する
 
-配信先の登録、無料枠の設定、GitHub の認証情報は [無料枠でのデモ公開](../../deploy/README.md) を参照してください。
+配信先の登録、無料枠の設定、GitHub の認証情報は
+[無料枠でのデモ公開](../../deploy/README.md) を参照してください。初期構築と
+再同期は `bash deploy/demo/apply.sh` で実行し、GitHub Environment、Render Free
+サービス、Secrets の登録から本番 workflow の完了確認まで自動化します。
 
 ### 4. Slack Notify (`slack-notify.yml`)
 
