@@ -41,11 +41,18 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Validate deployment settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          API_ORIGIN_KEY: ${{ secrets.API_ORIGIN_KEY }}
         run: |
           : "${PUBLIC_URL:?PUBLIC_URL is missing}"
           : "${VITE_GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is missing}"
           : "${RENDER_SERVICE_ID:?RENDER_SERVICE_ID is missing}"
           : "${RENDER_API_ORIGIN:?RENDER_API_ORIGIN is missing}"
+          : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN secret is missing}"
+          : "${RENDER_API_KEY:?RENDER_API_KEY secret is missing}"
+          : "${API_ORIGIN_KEY:?API_ORIGIN_KEY secret is missing}"
           case "$QUOTA_EXHAUSTED" in
             ""|render|tidb) ;;
             *) echo "HOSTING_QUOTA_EXHAUSTED must be render, tidb, or empty"; exit 1 ;;
