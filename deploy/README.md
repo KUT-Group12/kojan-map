@@ -21,7 +21,7 @@ Cloudflare Pages Free が React を配信し、Pages Functions が同じ公開 U
    npx wrangler pages project create kojan-map --production-branch main
    ```
 
-   公開 URL `https://kojan-map.pages.dev` を Google OAuth のウェブクライアントに承認済みの JavaScript 生成元として追加します。プロジェクトは Git 連携ではなく、GitHub Actions から Wrangler で配信します。
+   公開 URL `https://kojan-map.pages.dev` を Google OAuth のウェブクライアントに承認済みの JavaScript 生成元として追加します。Google Auth Platform の Branding にはホームページ `https://kojan-map.pages.dev/about.html`、プライバシーポリシー `https://kojan-map.pages.dev/privacy.html` を登録します。プロジェクトは Git 連携ではなく、GitHub Actions から Wrangler で配信します。
 4. `main` への最初の push 後、GitHub Actions が Pages プロジェクトを作成し、Production の環境変数と Secret を API で登録して配信します。Preview 配信を使う場合は Pages の Preview にも同じ設定を追加してください。
 
 | 種別 | 名前 | 内容 |
