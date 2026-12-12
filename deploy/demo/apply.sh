@@ -22,20 +22,18 @@ import urllib.error
 import urllib.request
 
 headers = {"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN']}"}
-urls = [
-    "https://api.cloudflare.com/client/v4/user/tokens/verify",
+url = (
     "https://api.cloudflare.com/client/v4/accounts/"
-    f"{os.environ['CLOUDFLARE_ACCOUNT_ID']}/pages/projects",
-]
-for url in urls:
-    request = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            data = json.load(response)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-        raise SystemExit(1)
-    if not data.get("success"):
-        raise SystemExit(1)
+    f"{os.environ['CLOUDFLARE_ACCOUNT_ID']}/pages/projects"
+)
+request = urllib.request.Request(url, headers=headers)
+try:
+    with urllib.request.urlopen(request, timeout=20) as response:
+        data = json.load(response)
+except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+    raise SystemExit(1)
+if not data.get("success"):
+    raise SystemExit(1)
 PY
 }
 
@@ -114,7 +112,10 @@ if [[ -z "${RENDER_API_KEY:-}" && -t 0 ]]; then
 Render API key setup:
   Open https://dashboard.render.com/u/settings?add-api-key
   Create an API key for the workspace where kojan-map-api will run.
-  Grant Services: Read & Write and Deploys: Run, then generate and copy it.
+  Grant Services: Read & write, Environment variables and secret files:
+  Read & write, and Deploys: Run. Under Workspaces, grant Read for the
+  permission that includes log and metric streams. Terraform reads the
+  service's log stream settings. Then generate and copy the key.
 EOF
   read -r -s -p "Enter a Render API key: " RENDER_API_KEY
   printf '\n'

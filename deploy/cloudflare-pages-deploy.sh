@@ -9,7 +9,8 @@ set -euo pipefail
 : "${GITHUB_SHA:?GITHUB_SHA is missing}"
 
 project_name=kojan-map
-api_base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$project_name"
+projects_url="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+project_url="$projects_url/$project_name"
 
 if ! python3 - "$RENDER_API_ORIGIN" <<'PY'
 import sys
@@ -45,7 +46,7 @@ cloudflare_request() {
   body=${response%$'\n'*}
   API_RESPONSE=$body
 
-  if [[ "$HTTP_STATUS" == 404 ]]; then
+  if [[ "$method" == GET && "$HTTP_STATUS" == 404 ]]; then
     return 0
   fi
   if [[ ! "$HTTP_STATUS" =~ ^2[0-9][0-9]$ ]] || ! jq -e '.success == true' <<< "$body" >/dev/null; then
@@ -55,30 +56,37 @@ cloudflare_request() {
   fi
 }
 
-if ! cloudflare_request GET "$api_base"; then
+if ! cloudflare_request GET "$project_url"; then
   exit 1
 fi
 
 if [[ "$HTTP_STATUS" == 404 ]]; then
   create_payload=$(jq -n --arg name "$project_name" \
     '{name: $name, production_branch: "main"}')
-  cloudflare_request POST "$api_base" "$create_payload"
+  cloudflare_request POST "$projects_url" "$create_payload"
   echo "Created Cloudflare Pages project: $project_name"
 fi
 
-deployment_config=$(jq -n \
+if ! jq -e --arg domain "$project_name.pages.dev" \
+  '.result.subdomain == $domain and .result.production_branch == "main"' \
+  <<< "$API_RESPONSE" >/dev/null; then
+  echo "Cloudflare Pages project must use $project_name.pages.dev and production branch main" >&2
+  exit 1
+fi
+
+runtime_vars=$(jq -n \
   --arg api_origin "$RENDER_API_ORIGIN" \
-  --arg origin_key "$API_ORIGIN_KEY" \
   --arg google_client_id "$VITE_GOOGLE_CLIENT_ID" \
   --arg quota "${HOSTING_QUOTA_EXHAUSTED:-}" \
+  '{API_ORIGIN: $api_origin, VITE_GOOGLE_CLIENT_ID: $google_client_id}
+   + (if $quota == "" then {} else {QUOTA_EXHAUSTED: $quota} end)')
+
+deployment_config=$(jq -n --argjson vars "$runtime_vars" \
   'def config:
     {
-        env_vars: {
-          API_ORIGIN: {type: "plain_text", value: $api_origin},
-          API_ORIGIN_KEY: {type: "secret_text", value: $origin_key},
-          VITE_GOOGLE_CLIENT_ID: {type: "plain_text", value: $google_client_id},
-          QUOTA_EXHAUSTED: (if $quota == "" then null else {type: "plain_text", value: $quota} end)
-        }
+      env_vars: ({QUOTA_EXHAUSTED: null}
+        + ($vars | map_values({type: "plain_text", value: .}))
+        + {API_ORIGIN_KEY: {type: "secret_text", value: env.API_ORIGIN_KEY}})
     };
   {
     deployment_configs: {
@@ -86,8 +94,17 @@ deployment_config=$(jq -n \
       preview: config
     }
   }')
-cloudflare_request PATCH "$api_base" "$deployment_config"
+cloudflare_request PATCH "$project_url" "$deployment_config"
 
-cd "$(dirname "${BASH_SOURCE[0]}")/../frontend"
-npx --yes wrangler@4.172.1 pages deploy build \
-  --project-name="$project_name" --branch=main --commit-hash="$GITHUB_SHA"
+frontend_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/../frontend" && pwd)
+deployment_dir=$(mktemp -d)
+trap 'rm -rf "$deployment_dir"' EXIT
+ln -s "$frontend_dir/build" "$deployment_dir/build"
+ln -s "$frontend_dir/functions" "$deployment_dir/functions"
+
+# Pages deploy applies the Wrangler config to production. Include the plain
+# runtime bindings there, and keep the shared secret in the Pages API only.
+jq --argjson vars "$runtime_vars" '.vars = ((.vars // {}) + $vars)' \
+  "$frontend_dir/wrangler.json" > "$deployment_dir/wrangler.json"
+npx --yes wrangler@4.172.1 --cwd "$deployment_dir" pages deploy build \
+  --project-name="$project_name" --branch=main --commit-hash="$GITHUB_SHA" --commit-dirty=false

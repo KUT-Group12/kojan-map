@@ -3,7 +3,6 @@ resource "render_web_service" "api" {
   plan              = "free"
   region            = "singapore"
   health_check_path = "/health"
-  num_instances     = 1
 
   runtime_source = {
     docker = {
@@ -30,6 +29,11 @@ resource "render_web_service" "api" {
     FRONTEND_URL     = { value = var.public_url }
     ALLOWED_ORIGINS  = { value = var.public_url }
     API_ORIGIN_KEY   = { value = var.api_origin_key }
+  }
+
+  lifecycle {
+    # Preserve the existing signing key when importing a service.
+    ignore_changes = [env_vars["JWT_SECRET_KEY"]]
   }
 }
 
