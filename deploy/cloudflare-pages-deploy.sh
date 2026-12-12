@@ -81,7 +81,7 @@ runtime_vars=$(jq -n \
   '{API_ORIGIN: $api_origin, VITE_GOOGLE_CLIENT_ID: $google_client_id}
    + (if $quota == "" then {} else {QUOTA_EXHAUSTED: $quota} end)')
 
-deployment_config=$(jq -n --argjson vars "$runtime_vars" \
+deployment_config=$(jq --argjson vars "$runtime_vars" \
   'def config:
     {
       env_vars: ({QUOTA_EXHAUSTED: null}
@@ -93,7 +93,11 @@ deployment_config=$(jq -n --argjson vars "$runtime_vars" \
       production: config,
       preview: config
     }
-  }')
+  }
+  # Only the tested GitHub Actions run should publish the production branch.
+  + (if .result.source.config.production_deployments_enabled == true
+     then {source: (.result.source | .config.production_deployments_enabled = false)}
+     else {} end)' <<< "$API_RESPONSE")
 cloudflare_request PATCH "$project_url" "$deployment_config"
 
 frontend_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/../frontend" && pwd)
