@@ -16,6 +16,14 @@ GitHub Secrets は state に保存せず、GitHub CLI から設定します。Cl
 Production/Preview の Function 環境設定は、デプロイ時にCloudflare APIへ同期します。
 既存 TiDB のDB・テーブルは作成し直しません。
 
+TiDB の初期構築には `deploy/tidb/schema.sql` を使用します。旧版で初期化済みの
+`kojanmap` に `session` があり、`sessions` がまだない場合は、DB 管理者が次を
+一度実行します。セッションデータはテーブル名の変更後も保持されます。
+
+```sql
+RENAME TABLE kojanmap.`session` TO kojanmap.`sessions`;
+```
+
 Terraform state には DB/Render の実行時設定や秘密値が含まれます。state と plan は
 ローカルに限定し、コミット・共有しないでください。
 
