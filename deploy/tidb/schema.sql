@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS `post` (
   CONSTRAINT `post_ibfk_3` FOREIGN KEY (`genreId`) REFERENCES `genre` (`genreId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE IF NOT EXISTS `session` (
+CREATE TABLE IF NOT EXISTS `sessions` (
   `sessionId` varchar(255) NOT NULL,
   `googleId` varchar(50) NOT NULL,
   `expiry` datetime NOT NULL,
