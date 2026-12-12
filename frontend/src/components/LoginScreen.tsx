@@ -15,7 +15,6 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [showTerms, setShowTerms] = useState(false);
   /* State cleanup */
   // const [isSelectingRole, setIsSelectingRole] = useState(false); // Removed
   const [isLoading, setIsLoading] = useState(false); // Restored
@@ -107,23 +106,17 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
                 onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
               />
               <label htmlFor="terms" className="text-sm leading-none cursor-pointer">
-                <button
-                  type="button"
-                  onClick={() => setShowTerms(!showTerms)}
-                  className="text-blue-600 hover:underline font-medium"
+                <a
+                  href="/terms.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-blue-600 underline"
                 >
                   利用規約
-                </button>
+                </a>
                 に同意する
               </label>
             </div>
-
-            {showTerms && (
-              <div className="border rounded-lg p-4 bg-gray-50 max-h-40 overflow-y-auto text-xs text-gray-600 animate-in fade-in">
-                <p className="font-bold">【利用規約】</p>
-                <p>本サービスはGoogle IDを利用した認証を行います...</p>
-              </div>
-            )}
 
             <Button
               onClick={handleGoogleLoginClick}
